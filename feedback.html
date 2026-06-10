@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Feedback</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+
+    <div class="logo-section">
+
+        <img src="logo.png" class="logo">
+
+        <img src="sarmlogo.png" class="sarmlogo">
+
+        <div>
+
+            <h1>FEEDBACK CENTER</h1>
+
+            <p>Help Us Improve the Kiosk Experience</p>
+
+        </div>
+
+    </div>
+
+    <div id="clock" class="datetime">
+
+        Loading...
+
+    </div>
+
+</header>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar">
+
+    <button onclick="location.href='home.html'">
+        HOME
+    </button>
+
+     <button onclick="alert('Map Overview Coming Soon')">
+        MAP OVERVIEW
+    </button>
+
+    <button onclick="location.href='events.html'">
+        EVENTS
+    </button>
+
+    <button onclick="location.href='feedback.html'">
+        FEEDBACK
+    </button>
+
+    <button onclick="location.href='help.html'">
+        HELP
+    </button>
+
+</nav>
+
+<!-- CONTENT -->
+
+<!-- Replace only the CONTENT section inside feedback.html -->
+
+<div class="page-content">
+
+
+<h2 style="color:#6b0015; margin-bottom:20px;">
+    Kiosk Feedback & Survey Form
+</h2>
+
+<div class="event-card">
+
+    <h3 style="color:#6b0015;">
+        Personal Information
+    </h3>
+
+    <br>
+
+    <label>
+        <strong>Name (Optional)</strong>
+    </label>
+
+    <br><br>
+
+    <input
+    type="text"
+    id="name"
+    placeholder="Enter your name"
+    style="
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    ">
+
+
+
+    <br><br><br>
+
+    <h3 style="color:#6b0015;">
+        User Experience Survey
+    </h3>
+
+    <br>
+
+    <label>
+        <strong>Overall Experience</strong>
+    </label>
+
+    <br><br>
+
+    <select
+    id="rating"
+    style="
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    ">
+
+        <option>Excellent</option>
+        <option>Very Good</option>
+        <option>Good</option>
+        <option>Fair</option>
+        <option>Poor</option>
+
+    </select>
+
+    <br><br>
+
+    <label>
+        <strong>Did you find your destination?</strong>
+    </label>
+
+    <br><br>
+
+    <input
+    type="radio"
+    name="destination"
+    value="Yes"
+    checked>
+
+    Yes
+
+    &nbsp;&nbsp;
+
+    <input
+    type="radio"
+    name="destination"
+    value="No">
+
+    No
+
+    <br><br>
+
+    <label>
+        <strong>Was the kiosk easy to use?</strong>
+    </label>
+
+    <br><br>
+
+    <input
+    type="radio"
+    name="easy"
+    value="Yes"
+    checked>
+
+    Yes
+
+    &nbsp;&nbsp;
+
+    <input
+    type="radio"
+    name="easy"
+    value="No">
+
+    No
+
+    <br><br>
+
+    <label>
+        <strong>Would you recommend this kiosk to other students?</strong>
+    </label>
+
+    <br><br>
+
+    <input
+    type="radio"
+    name="recommend"
+    value="Yes"
+    checked>
+
+    Yes
+
+    &nbsp;&nbsp;
+
+    <input
+    type="radio"
+    name="recommend"
+    value="No">
+
+    No
+
+    <br><br>
+
+    <label>
+        <strong>Comments or Suggestions</strong>
+    </label>
+
+    <br><br>
+
+    <textarea
+    id="comments"
+    rows="6"
+    placeholder="Type your comments here..."
+    style="
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    ">
+    </textarea>
+
+    <br><br>
+
+    <button
+    onclick="saveFeedback()"
+    style="
+    background:#6b0015;
+    color:white;
+    border:none;
+    padding:12px 25px;
+    border-radius:10px;
+    cursor:pointer;
+    ">
+
+    Submit Feedback
+
+    </button>
+
+</div>
+
+<br>
+
+<button
+class="back-btn"
+onclick="location.href='home.html'">
+
+    ← Back to Home
+
+</button>
+
+
+</div>
+
+<script src="script.js"></script>
+
+<script src="firebase.js"></script>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  addDoc
+} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBvJkwHK5d_2PQlOxJkp89yODI3Sfg9Zes",
+  authDomain: "campus-navigation-kiosk.firebaseapp.com",
+  projectId: "campus-navigation-kiosk",
+  storageBucket: "campus-navigation-kiosk.appspot.com",
+  messagingSenderId: "279195798205",
+  appId: "1:279195798205:web:0254baa608de440fb505d4"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+/* 💬 SAVE FEEDBACK (FIREBASE VERSION) */
+window.saveFeedback = async function () {
+
+    let name = document.getElementById("name").value;
+    let rating = document.getElementById("rating").value;
+
+    let destination = document.querySelector(
+        'input[name="destination"]:checked'
+    ).value;
+
+    let easy = document.querySelector(
+        'input[name="easy"]:checked'
+    ).value;
+
+    let recommend = document.querySelector(
+        'input[name="recommend"]:checked'
+    ).value;
+
+    let comments = document.getElementById("comments").value;
+
+    await addDoc(collection(db, "feedback"), {
+
+        name: name || "Anonymous",
+        rating,
+        destination,
+        easy,
+        recommend,
+        comments,
+        date: new Date().toLocaleString()
+
+    });
+
+    alert("Thank you for your feedback!");
+
+    location.reload();
+};
+
+</script>
+
+    
+
+
+<!-- ACCESSIBILITY -->
+
+<div class="accessibility">
+
+    <button onclick="voiceGuide()">
+        🔊 Voice Guide
+    </button>
+
+    <button onclick="increaseText()">
+        A+
+    </button>
+
+    <button onclick="decreaseText()">
+        A-
+    </button>
+
+    <button onclick="toggleContrast()">
+        ◐ High Contrast
+    </button>
+
+</div>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <p>
+        © 2026 BindTech CT-4A 
+    </p>
+
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BULACAN STATE UNIVERSITY</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+
+    <div class="logo-section">
+
+        <img src="logo.png" class="logo">
+
+        <img src="sarmlogo.png" class="sarmlogo">
+
+        <div>
+
+            <h1>BULACAN STATE UNIVERSITY</h1>
+
+            <p>Find Your Way. Explore Your Campus.</p>
+
+        </div>
+
+    </div>
+
+    <div id="clock" class="datetime">
+
+        Loading...
+
+    </div>
+
+</header>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar">
+
+    <button onclick="location.href='home.html'">
+        HOME
+    </button>
+
+    <button onclick="alert('Map Overview Coming Soon')">
+        MAP OVERVIEW
+    </button>
+
+    <button onclick="location.href='events.html'">
+        EVENTS
+    </button>
+
+    <button onclick="location.href='feedback.html'">
+        FEEDBACK
+    </button>
+
+    <button onclick="location.href='help.html'">
+        HELP
+    </button>
+
+</nav>
+
+<!-- HERO SECTION -->
+
+<section class="hero">
+
+    <h2>WELCOME TO</h2>
+
+    <h1>SARMIENTO CAMPUS</h1>
+
+    <div class="search-container">
+
+        <input
+        id="searchBox"
+        type="text"
+        placeholder="Search for a room, office, or facility..."
+        >
+
+        <button onclick="searchRoom()">
+
+            🔍
+
+        </button>
+
+    </div>
+
+</section>
+
+<!-- MAIN CONTENT -->
+
+<div class="dashboard">
+
+    <!-- LEFT SIDE -->
+
+    <div class="left-panel">
+
+        <h2>Buildings A Rooms and Facilities</h2>
+
+        <div class="building-grid">
+
+            <p>Basement</p>
+
+            <button onclick="showLocation('Building A')">
+                ROTC
+            </button>
+
+            <button onclick="showLocation('Building B')">
+                Room210
+            </button>
+
+            <p>1st Floor</p>
+
+            <button onclick="showLocation('Building C')">
+                Canteen
+            </button>
+
+            <button onclick="showLocation('Building D')">
+                Faculty Room
+            </button>
+
+            <p>2nd Floor</p>
+
+            <button onclick="showLocation('Building E')">
+                Room 213
+            </button>
+
+            <button onclick="showLocation('Phil-Chi')">
+                Room 214
+            </button>
+
+            <p>3rd Floor</p>
+
+            <button onclick="showLocation('Clinic')">
+                Room 313
+            </button>
+
+            <button onclick="showLocation('Activity Center')">
+                Room 314
+            </button>
+
+        </div>
+
+        <div class="quick-info">
+
+            <h3>Campus Directory</h3>
+
+            <p>Building A – Basement, 1st Floor, 2nd Floor, 3rd Floor</p>
+
+            <p>Building B – Admin Office, Library</p>
+
+            <p>Building C – Classrooms</p>
+
+            <p>Building D – Laboratories</p>
+
+            <p>Building E – Faculty Rooms</p>
+
+        </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+
+    <div class="right-panel">
+
+        <h2>Campus Map Overview</h2>
+
+        <div class="map-container">
+
+            <img
+            src="campus-map.jpg"
+            class="campus-map"
+            alt="Campus Map">
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ACCESSIBILITY -->
+
+<div class="accessibility">
+
+    <button onclick="voiceGuide()">
+
+        🔊 Voice Guide
+
+    </button>
+
+    <button onclick="increaseText()">
+
+        A+
+
+    </button>
+
+    <button onclick="decreaseText()">
+
+        A-
+
+    </button>
+
+    <button onclick="toggleContrast()">
+
+        ◐ High Contrast
+
+    </button>
+
+</div>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <p>
+        © 2026 BindTech CT-4A 
+    </p>
+
+</footer>
+
+<script src="script.js"></script>
+
+<script src="firebase.js"></script>
+
+<script type="module"> 
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  onSnapshot,
+  doc
+} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBvJkwHK5d_2PQlOxJkp89yODI3Sfg9Zes",
+  authDomain: "campus-navigation-kiosk.firebaseapp.com",
+  projectId: "campus-navigation-kiosk",
+  storageBucket: "campus-navigation-kiosk.appspot.com",
+  messagingSenderId: "279195798205",
+  appId: "1:279195798205:web:0254baa608de440fb505d4"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+/* =========================
+   🟢 LIVE EVENTS PREVIEW
+========================= */
+function loadEventsPreview() {
+
+  const eventsRef = collection(db, "events");
+
+  onSnapshot(eventsRef, (snap) => {
+
+    let events = [];
+
+    snap.forEach(docItem => {
+      events.push(docItem.data());
+    });
+
+    console.log("Live events:", events);
+
+    // OPTIONAL: show top 3 on homepage later
+  });
+
+}
+
+/* =========================
+   🗺 LIVE CAMPUS MAP
+========================= */
+function loadMap() {
+
+  const mapRef = doc(db, "settings", "campusMap");
+
+  onSnapshot(mapRef, (snap) => {
+
+    if (snap.exists()) {
+
+      const data = snap.data();
+
+      const img = document.querySelector(".campus-map");
+
+      if (img) {
+        img.src = data.url;
+      }
+
+    }
+
+  });
+
+}
+
+/* =========================
+   INIT
+========================= */
+loadEventsPreview();
+loadMap();
+
+</script>
+
+</body>
+
+</html>
